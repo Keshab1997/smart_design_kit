@@ -220,6 +220,12 @@ python3 tool/preflight.py
 
 ## Adding a preset (standing workflow)
 
+Canonical copy of this agreement lives in
+[`agent-bootstrap/DESIGN_WORKFLOW.md`](https://github.com/Keshab1997/agent-bootstrap/blob/main/DESIGN_WORKFLOW.md)
+— read it before designing any new app. Short version: **no universal look;
+a new app follows ITS OWN design reference from Keshab; presets are opt-in
+convenience, never a requirement.**
+
 Like a design somewhere (Pinterest, Dribbble, anywhere)? Hand it over in any
 of these forms:
 

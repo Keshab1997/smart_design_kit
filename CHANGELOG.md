@@ -1,44 +1,65 @@
 # Changelog
 
-All notable changes to `smart_design_kit`. The package is pre-1.0: minor
-versions may change the API, patch versions never do.
+Notable changes to `smart_design_kit`. Pre-1.0: minor versions may change the
+API, patch versions never do.
 
-## 0.1.0
+## 0.2.0
 
-First release — the design foundation.
+Preset re-specification against Keshab's four Pinterest references. **Breaking:**
+the previous `ivory/bengal/midnight/vibrant` presets are gone.
 
 ### Added
 
-- **Four curated presets** (`SmartPreset.ivory`, `bengal`, `midnight`,
-  `vibrant`), each with a complete light *and* dark palette. `ivory` is the
-  default light theme, `midnight` the default dark one.
-- **`SmartPalette`** — immutable, fully specified colour tokens (primary,
-  secondary, tertiary + their `on*` and `*Container` pairs, surfaces, outline,
-  error, hero gradient) with `SmartTheme.palette(preset, brightness:)` to read
-  them outside a `Theme` lookup.
-- **`SmartTheme.light()` / `SmartTheme.dark()`** — one-call Material 3
-  `ThemeData`: colour scheme, text theme, component themes (app bar, cards,
-  buttons, inputs, chips, navigation bar, sheets, dialogs, snackbars,
-  progress), plus `fontFamily` and `textScale` overrides.
-- **`SmartShape`** — radius tokens `sm 8 / md 12 / lg 20 / xl 28`, pill radius
-  and ready-made `card` / `button` / `input` / `dialog` `ShapeBorder`s.
-- **`SmartType.scale()`** — the Material 3 type scale with explicit,
-  Bengali-safe line heights (≥ 1.45; 1.6–1.7 for reading roles), documented in
-  `dartdoc`.
-- **Signature widgets** — `SmartHeroHeader`, `SmartSectionTitle`,
-  `SmartStatTile` and `SmartBadge` (the fourth, justified in the README),
-  all theme-driven with no colour arguments.
-- **`SmartTokens`** — a `ThemeExtension` carrying the resolved palette so
-  widgets recover raw tokens through `Theme.of(context)`.
-- **Tests** — 59 of them: four presets × two brightnesses for theme build,
-  text-role completeness/leading and ≥ 4.5:1 contrast on seven colour pairs per
-  preset (local WCAG luminance helper); widget tests for every signature widget
-  in default and custom configurations; `fontFamily`/`textScale` propagation.
+- **`azure` / `leaf` / `noir` / `pop`** — four presets built to the Finpay,
+  Cashpol+Leafora, Unify and quiz-kit directions, each with a complete light
+  *and* dark palette. `azure` is the default light theme, `noir` the default
+  dark one.
+- **Per-preset shape character** — `SmartShapeForPreset` carries card / field /
+  button / sheet radii and a pill-button flag (azure 16·12·pill28, leaf 24 glass,
+  noir 16·14·14, pop 20), wired into the component themes.
+- **Per-preset type character** — display/headline roles at the specs' tight
+  **1.15** leading with `letterSpacing: -0.5` and weight 800 (700 on `noir`);
+  `leaf` gets a `['Georgia', 'serif']` `fontFamilyFallback` for display roles
+  when the caller supplies no `fontFamily`.
+- **Glassmorphism** — `SmartPalette.isGlass` / `glassFill` (white 8%) /
+  `glassBorder` (white 14%) for the Leafora dark card treatment, painted by
+  `SmartHeroHeader` and `SmartStatTile`.
+- **Gradients and accents** — `ctaGradient`, `accentGradient` (noir cyan→blue),
+  `heroGradient` (per preset), `accentChips` (pop cyan/amber/pink) and an
+  optional `radialGlow` for noir dark hero bands at 8–12% opacity.
+- **`primaryText`** — a readable text variant of `primary`, so exact spec fills
+  coexist with ≥ 4.5:1 text (pop violet on lavender, noir light blue on white).
+- `SmartStatTone.cta` and `SmartBadgeTone.cta`, plus `SmartStatTile.gradient`
+  for the Finpay/Unify gradient stat card.
+- **Tests** — 76: spec hex assertions for all four presets, 14 contrast pairs ×
+  8 preset/brightness combinations, radius and weight character per spec, glass
+  and glow assertions, serif fallback behaviour, and widget tests for all four
+  signature widgets in default and custom configurations.
 
-### Notes
+### Changed
 
-- Zero third-party dependencies (Flutter SDK only), no bundled fonts, nothing
-  fetched at runtime.
-- Compatible with Flutter 3.22 and current stable; the deprecated
-  `package:flutter/material.dart` entry point is used deliberately because
-  `package:material_ui` does not exist at the bottom of that range.
+- `SmartShape.lg` is now 16 (Finpay card) and there is a `pill` token; the
+  neutral scale is `sm 8 / md 12 / lg 16 / xl 24 / pill 28`.
+- Signature widgets are fully theme-driven: no colour parameters anywhere.
+- `SmartHeroHeader` gained `showGlow`; `SmartStatTile` gained `gradient`.
+
+### Fixed
+
+- Widget tests now `pumpAndSettle()` after pumping a themed app: `MaterialApp`
+  animates theme changes, so a bare `pump()` test that swaps presets reads the
+  *previous* palette mid-lerp.
+
+### Compatibility
+
+- Supports Flutter 3.22 through current stable. `package:flutter/material.dart`
+  is still the entry point because `package:material_ui` only exists at the top
+  of that range; the deprecation warning is scoped with
+  `// ignore_for_file: deprecated_member_use` and `flutter analyze` stays clean.
+- Zero third-party dependencies, no bundled fonts, nothing fetched at runtime.
+
+## 0.1.0
+
+First release: token-driven Material 3 theming with four curated light/dark
+presets (`ivory`, `bengal`, `midnight`, `vibrant` — superseded in 0.2.0),
+`SmartPalette`, `SmartShape`, `SmartType`, `SmartTokens` and the signature
+widgets `SmartHeroHeader`, `SmartSectionTitle`, `SmartStatTile`, `SmartBadge`.

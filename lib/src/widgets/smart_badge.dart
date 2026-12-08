@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+// See CHANGELOG "Compatibility".
 
 import 'package:flutter/material.dart';
 
@@ -56,6 +57,7 @@ class SmartBadge extends StatelessWidget {
           palette.surfaceContainerHigh,
           palette.onSurfaceVariant,
         ),
+      SmartBadgeTone.cta => (palette.cta, palette.onCta),
     };
 
     final (double padH, double padV, TextStyle? style) = switch (size) {
@@ -113,6 +115,9 @@ enum SmartBadgeTone {
 
   /// Quiet neutral — counts, muted metadata.
   neutral,
+
+  /// The preset's call-to-action colour (`pop` orange, `noir` cyan).
+  cta,
 }
 
 /// Sizes a [SmartBadge] can take.

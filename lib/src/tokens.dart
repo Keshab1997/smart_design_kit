@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+// See CHANGELOG "Compatibility".
 
 import 'package:flutter/material.dart';
 
@@ -7,7 +8,7 @@ import 'preset.dart';
 
 /// Carries the fully resolved [SmartPalette] on the [ThemeData].
 ///
-/// Widgets need raw tokens (hero gradients, tinted containers) that a
+/// Widgets need raw tokens (hero gradients, glass fills, radial glows) that a
 /// [ColorScheme] cannot express. A `ThemeExtension` is the supported way to
 /// carry them through `Theme.of(context)` — and unlike re-deriving a palette
 /// from a preset enum, it survives `Theme` copying and `darkTheme` switching.
@@ -53,11 +54,11 @@ class SmartTokens extends ThemeExtension<SmartTokens> {
 /// Package-wide defaults, kept in one place so `SmartTheme` and the widgets
 /// cannot disagree about which preset is the fallback.
 abstract final class SmartThemeDefaults {
-  /// Default light preset.
-  static const SmartPreset lightPreset = SmartPreset.ivory;
+  /// Default light preset — spec: azure.
+  static const SmartPreset lightPreset = SmartPreset.azure;
 
-  /// Default dark preset.
-  static const SmartPreset darkPreset = SmartPreset.midnight;
+  /// Default dark preset — spec: noir.
+  static const SmartPreset darkPreset = SmartPreset.noir;
 
   /// The default preset for [brightness].
   static SmartPreset presetForBrightness(Brightness brightness) =>

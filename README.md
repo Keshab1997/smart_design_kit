@@ -14,76 +14,82 @@ start, every knob available when you want it.
 
 ## Presets
 
-| preset | brightness | mood | good for |
-|---|---|---|---|
-| `ivory` (default light) | light | warm cream + ink + deep accent — premium editorial | finance, utilities, khata |
-| `bengal` | light | deep green + gold — cultural, festive | Bengali-first consumer apps |
-| `midnight` (default dark) | dark | blue-black + electric cyan/violet — modern | chat, AI, dashboards |
-| `vibrant` | light | high-energy magenta/orange — youth | quiz, games, edtech |
+Four curated identities, each with a complete light **and** dark palette. The
+hex values below are the reference specs — `test/preset_theme_test.dart`
+asserts every one of them exactly.
 
-Every preset ships complete light **and** dark `ColorScheme`s with tested
-contrast pairs.
-
-## Adopt
-
-```yaml
-dependencies:
-  smart_design_kit:
-    git:
-      url: https://github.com/Keshab1997/smart_design_kit.git
-```
-
-```dart
-import 'package:smart_design_kit/smart_design_kit.dart';
-
-MaterialApp(
-  theme: SmartTheme.light(preset: SmartPreset.bengal),
-  darkTheme: SmartTheme.dark(preset: SmartPreset.midnight),
-  ...
-);
-```
-
-Pass `fontFamily:` to match your app's bundled Bengali/Latin font — the kit
-ships no fonts and fetches nothing at runtime.
-
-## Colour tokens
-
-Every preset defines every role explicitly — no seed-only derivation — so the
-palette reads as a designed identity rather than a tinted grey. Hex values for
-the light theme of each preset:
-
-| token | `ivory` | `bengal` | `midnight` | `vibrant` |
+| preset | light | dark | character | good for |
 |---|---|---|---|---|
-| `primary` | `#9E3B26` | `#0F5132` | `#4A4FC4` | `#B0126B` |
-| `onPrimary` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` |
-| `primaryContainer` | `#FFDBCF` | `#D5E8D9` | `#E0E0FF` | `#FFD9E6` |
-| `secondary` | `#2F6B4F` | `#8C6D1F` | `#00707D` | `#A03A00` |
-| `tertiary` | `#7A4E1E` | `#7D2E2E` | `#8B3FB8` | `#4B2E9E` |
-| `surface` | `#FBF5EC` | `#FBF8F0` | `#F7F7FC` | `#FFF8F6` |
-| `onSurface` | `#221D17` | `#1B1C17` | `#191C2B` | `#231A1C` |
-| `surfaceContainer` | `#FFFBF5` | `#FFFCF4` | `#FFFFFB` | `#FFFFFB` |
-| `outline` | `#857465` | `#767868` | `#757A8E` | `#897179` |
-| hero gradient | `#9E3B26` → `#2F6B4F` | `#0F5132` → `#8C6D1F` | `#4A4FC4` → `#00707D` | `#B0126B` → `#A03A00` |
+| `azure` (default light) | Finpay | navy-tinted surfaces | white/`#F6F7FB`, electric blue `#3B5BFE`, w800 headlines @ 1.15 | fintech, khata, utilities |
+| `leaf` | Cashpol | Leafora (glass) | cream `#F6F2E9`, forest `#17512F`, crimson `#C0392B`; serif display | eco, lifestyle, Bengali-first |
+| `noir` (default dark) | Unify light | Unify | `#05070C`, cyan `#22D3EE` → blue `#3B82F6` CTA, radial glow | dashboards, AI, chat |
+| `pop` | Pop light | Pop dark | lavender `#EDE7FE`, violet `#7C4DFF`, orange CTA `#F97316` | quiz, games, edtech |
 
-Dark palettes ship the matching lifted accents (`ivory` dark primary
-`#FFB4A0`, `bengal` `#8FD3A8`, `midnight` `#7DE2F0`, `vibrant` `#FFB0CE`).
-Ask for any of them at runtime:
+### Colour tokens (light variants)
+
+| token | `azure` | `leaf` | `noir` | `pop` |
+|---|---|---|---|---|
+| `surface` (bg) | `#F6F7FB` | `#F6F2E9` | `#FFFFFF` | `#EDE7FE` |
+| `surfaceContainer` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` |
+| `onSurface` (ink) | `#12131A` | `#1C2B22` | `#0A1220` | `#1F2430` |
+| `onSurfaceVariant` (sub) | `#6B6D7A` | `#55635A` | `#5C6675` | `#5B6274` |
+| `primary` | `#3B5BFE` | `#17512F` | `#1D4ED8` | `#7C4DFF` |
+| `primaryContainer` | `#E4E9FF` | `#DDEBDD` | `#DCE6FF` | `#E7DEFF` |
+| `secondary` | `#0F7F73` | `#C0392B` | `#3B82F6` | `#04664B` |
+| `tertiary` | `#6D84FF` | `#8A6A2F` | `#0E7490` | `#C2530A` |
+| `cta` | `#3B5BFE` | `#17512F` | `#3B82F6` | `#F97316` |
+| `outline` | `#E6E8F2` | `#D9D2C2` | `#D8DFE9` | `#D6CCF2` |
+| hero gradient | `#3B5BFE`→`#6D84FF` | `#17512F`→`#2F7A4E` | `#0E7490`→`#1D4ED8` | `#C9B6F5`→`#E8DEFF` |
+
+### Colour tokens (dark variants — spec-exact anchors)
+
+| token | `azure` | `leaf` (Leafora) | `noir` (Unify) | `pop` |
+|---|---|---|---|---|
+| `surface` | `#0B1020` | `#16251C` | `#05070C` | `#17142B` |
+| `surfaceContainer` | `#121931` | glass: white 8% | `#0D131C` | `#252044` |
+| `onSurface` | `#E8EAF3` | `#EEF3E8` | `#E7ECF3` | `#F2EFFF` |
+| `onSurfaceVariant` | `#A8AEC4` | `#A9BBAE` | `#8B96A5` | `#B8AEE0` |
+| `primary` | `#8CA0FF` | `#BFD8A8` (sage btn) | `#22D3EE` (cyan) | `#B39DFF` |
+| `outline` / border | `#3A4570` | white 14% | `#1B2532` | `#4A4270` |
+| CTA gradient | `#3B5BFE`→`#6D84FF` | `#BFD8A8`→`#8FB57A` | `#22D3EE`→`#3B82F6` | `#F97316`→`#F472B6` |
+
+`leaf` dark is the glassmorphic treatment: cards are **white 8% fill with a
+white 14% border at radius 24** over the `#16251C` base, cream `#EEF3E8` text,
+sage `#BFD8A8` buttons on dark-green ink. Read raw tokens directly:
 
 ```dart
 final SmartPalette p = SmartTheme.palette(
-  SmartPreset.ivory,
+  SmartPreset.leaf,
   brightness: Brightness.dark,
 );
+p.isGlass;      // true — paint a translucent card
+p.glassFill;    // white @ 8%
+p.glassBorder;  // white @ 14%
 ```
 
-All seven foreground/background pairs per preset and brightness are asserted at
-**≥ 4.5:1** in `test/preset_theme_test.dart` (a local WCAG luminance helper —
-no third-party contrast package).
+Every foreground/background pair the kit ships is asserted at **≥ 4.5:1** (WCAG
+luminance helper in the test file). Where a spec hex is a *fill* but too light
+to be body text on its own surface (`pop` `#7C4DFF` on lavender is 4.00:1;
+`noir` light `#3B82F6` on white is 3.68:1) the palette carries a separate
+`primaryText` used for text and icons while `primary` keeps the exact spec
+value — the brand hex is never silently altered and nothing renders below
+4.5:1.
+
+### Reference
+
+Preset directions are Keshab's picks from these Pinterest UI-kit references
+(attribution only — **no image assets are committed or shipped**; the written
+spec above is authoritative):
+
+- `azure` — "Finpay" finance app UI kit (clean white/electric-blue fintech)
+- `leaf` — "Cashpol" light + "Leafora" dark green glassmorphism app UI
+- `noir` — "Unify" dark-mode dashboard UI with cyan/blue accents
+- `pop` — quiz / edtech UI kit with lavender, violet and orange CTA
 
 ## Copy-paste `MaterialApp` per preset
 
 ```dart
-// ivory — the default light theme
+// azure — the default light theme (Finpay)
 MaterialApp(
   theme: SmartTheme.light(),
   darkTheme: SmartTheme.dark(),
@@ -92,26 +98,26 @@ MaterialApp(
 ```
 
 ```dart
-// bengal — Bengali-first consumer apps
+// leaf — Cashpol light + Leafora dark glass (serif display by default)
 MaterialApp(
-  theme: SmartTheme.light(preset: SmartPreset.bengal),
-  darkTheme: SmartTheme.dark(preset: SmartPreset.bengal),
+  theme: SmartTheme.light(preset: SmartPreset.leaf),
+  darkTheme: SmartTheme.dark(preset: SmartPreset.leaf),
 );
 ```
 
 ```dart
-// midnight — chat, AI, dashboards (the default dark theme)
+// noir — the default dark theme (Unify)
 MaterialApp(
-  theme: SmartTheme.light(preset: SmartPreset.midnight),
+  theme: SmartTheme.light(preset: SmartPreset.noir),
   darkTheme: SmartTheme.dark(),
 );
 ```
 
 ```dart
-// vibrant — quiz, games, edtech
+// pop — quiz / games / edtech
 MaterialApp(
-  theme: SmartTheme.light(preset: SmartPreset.vibrant),
-  darkTheme: SmartTheme.dark(preset: SmartPreset.vibrant),
+  theme: SmartTheme.light(preset: SmartPreset.pop),
+  darkTheme: SmartTheme.dark(preset: SmartPreset.pop),
   builder: (context, child) => MediaQuery.withClampedTextScaling(
     minScaleFactor: 1.0,
     maxScaleFactor: 1.3,
@@ -123,7 +129,7 @@ MaterialApp(
 Honour an in-app text-size preference without reshaping the scale:
 
 ```dart
-SmartTheme.light(preset: SmartPreset.bengal, textScale: userScale);
+SmartTheme.light(preset: SmartPreset.leaf, textScale: userScale);
 ```
 
 ## Signature widgets
@@ -132,10 +138,10 @@ Four theme-driven widgets; none take colour arguments.
 
 | widget | what it is | why it exists |
 |---|---|---|
-| `SmartHeroHeader` | tonal/gradient hero band from the preset's `heroGradient`, with optional badge, leading/trailing slots and arbitrary `child` | every app was hand-rolling a gradient `Container` with hardcoded hex |
-| `SmartSectionTitle` | title + optional subtitle + optional trailing action + optional tinted icon | replaces the ad-hoc `Row(Text, TextButton)` and keeps section rhythm identical |
-| `SmartStatTile` | label / value / icon card in three preset tones, optional caption, optional tap | the unit of every dashboard; tone-as-enum keeps it on-palette |
-| `SmartBadge` | small tonal pill, three tones, two sizes, optional icon | **the fourth widget I added** — statuses/counts were being rebuilt as `Container` + a literal `Color(0xFF…)`, which is exactly how a curated palette stops looking curated |
+| `SmartHeroHeader` | per-preset band: Finpay blue gradient · Leafora **glass card** · Unify tonal + **radial glow** · Pop lavender gradient. Optional badge / leading / trailing / child | every app hand-rolled a gradient `Container` with hardcoded hex |
+| `SmartSectionTitle` | title + optional subtitle + trailing action + optional tinted icon chip | replaces the ad-hoc `Row(Text, TextButton)`, keeps section rhythm identical |
+| `SmartStatTile` | label / value / icon card in four tones, optional caption, optional `gradient: true` for the CTA gradient stat card | the unit of every dashboard; tone-as-enum keeps it on-palette |
+| `SmartBadge` | small tonal pill, four tones (incl. `cta`), two sizes, optional icon | **the fourth widget I added** — statuses/counts were rebuilt per screen as `Container` + a literal `Color(0xFF…)`, which is how a curated palette stops looking curated |
 
 ```dart
 SmartHeroHeader(
@@ -144,7 +150,9 @@ SmartHeroHeader(
   badge: const SmartBadge('Pro'),
   child: Row(
     children: const <Widget>[
-      Expanded(child: SmartStatTile(label: 'আয়', value: '৳ ৩,০০০')),
+      Expanded(
+        child: SmartStatTile(label: 'আয়', value: '৳ ৩,০০০', gradient: true),
+      ),
       SizedBox(width: 12),
       Expanded(
         child: SmartStatTile(
@@ -158,21 +166,37 @@ SmartHeroHeader(
 )
 ```
 
-Widgets read the active palette through a `ThemeExtension` (`SmartTokens`), so
-they work inside `Theme()` overrides and degrade to the default preset in a
-plain `MaterialApp` instead of throwing.
+Widgets recover tokens through a `ThemeExtension` (`SmartTokens`), so they
+survive `Theme()` overrides and degrade to the default preset in a plain
+`MaterialApp` instead of throwing.
+
+## Shape tokens
+
+`SmartShape` is the neutral scale (`sm 8 / md 12 / lg 16 / xl 24 / pill`), and
+`SmartShapeForPreset` is each preset's actual character, wired into the
+component themes:
+
+| preset | card | field | button | sheet |
+|---|---|---|---|---|
+| `azure` | 16 | 12 | **pill 28, full-width** | 24 |
+| `leaf` | **24 (glass)** | 16 | 24 | 24 |
+| `noir` | 16 | 14 | 14 | 18 |
+| `pop` | 20 | 20 | 20 | 24 |
 
 ## Bengali type scale
 
-`SmartType.scale()` sets an explicit `height` on every Material 3 role — never
-below **1.45**, 1.6–1.7 for the reading roles. Bengali stacks matras above the
-baseline and descenders below it, so Material's Latin-tuned leading crowds or
-clips glyphs; widening the line box is the only fix that does not change the
-type size. `dartdoc` on `SmartType` carries the reasoning.
+`SmartType.scale()` sets an explicit `height` on every Material 3 role. Display
+and headline roles use the specs' tight editorial leading — **1.15 with
+letterSpacing −0.5 and weight 800** (Finpay; 700 on `noir`) — which is safe
+because those roles are ≥ 24 px. Everything below that never drops below
+**1.45**, and the two reading roles sit at **1.7**: Bengali stacks matras above
+the baseline and descenders below it, so Latin-tuned leading crowds or clips
+glyphs, and widening the line box is the only fix that does not change type
+size. Reasoning is in the `SmartType` dartdoc.
 
 ```dart
 SmartTheme.light(
-  preset: SmartPreset.bengal,
+  preset: SmartPreset.leaf,
   fontFamily: 'Noto Sans Bengali',   // your bundled font; the kit ships none
   textScale: 1.0,
 );
@@ -182,14 +206,15 @@ SmartTheme.light(
 
 ```bash
 flutter analyze          # clean, --fatal-infos friendly
-flutter test             # 59 tests: contrast, themes, type, widgets
+flutter test             # 76 tests: spec hexes, contrast, type, widgets
 python3 tool/preflight.py
 ```
 
 ## Structure
 
-- `lib/` — `SmartTheme`, `SmartPreset`, `SmartPalette`, `SmartShape`, `SmartType`,
-  signature widgets (`SmartHeroHeader`, `SmartSectionTitle`, `SmartStatTile`, …)
+- `lib/` — `SmartTheme`, `SmartPreset` (`azure`/`leaf`/`noir`/`pop`), `SmartPalette`,
+  `SmartShape` + `SmartShapeForPreset`, `SmartType`, `SmartTokens`, and the four
+  signature widgets
 - `test/` — preset build + contrast + widget tests (the gate)
 - `tool/preflight.py` — the standard pre-push check (runs on every push)
 

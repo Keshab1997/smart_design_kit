@@ -1,8 +1,10 @@
 // ignore_for_file: deprecated_member_use
+// See CHANGELOG "Compatibility".
 
 import 'package:flutter/material.dart';
 
 import '../palette.dart';
+import '../shape.dart';
 import '../tokens.dart';
 
 /// A section header: title, optional subtitle, optional trailing action.
@@ -21,8 +23,8 @@ class SmartSectionTitle extends StatelessWidget {
     this.padding = const EdgeInsets.only(bottom: 12),
   });
 
-  /// The section heading. Required — a section header with no title is a
-  /// spacing bug, not a design.
+  /// The section heading. Required — a header with no title is a spacing bug,
+  /// not a design.
   final String title;
 
   /// Supporting line under the heading.
@@ -31,7 +33,7 @@ class SmartSectionTitle extends StatelessWidget {
   /// Trailing widget (a text button, a count chip, a "see all" arrow).
   final Widget? trailing;
 
-  /// Optional leading icon, tinted with the primary colour.
+  /// Optional leading icon, tinted with the readable preset accent.
   final IconData? icon;
 
   /// Outer padding. Defaults to a 12 px bottom gutter.
@@ -41,13 +43,22 @@ class SmartSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final SmartPalette palette = SmartTokens.of(context);
+    final SmartShapeForPreset radii = SmartShapeForPreset.of(palette.preset);
 
     final Widget heading = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (icon != null) ...<Widget>[
-          Icon(icon, size: 20, color: palette.primary),
-          const SizedBox(width: 8),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: palette.primaryContainer,
+              borderRadius: BorderRadius.circular(radii.field),
+            ),
+            child: Icon(icon, size: 18, color: palette.onPrimaryContainer),
+          ),
+          const SizedBox(width: 10),
         ],
         Flexible(
           child: Text(

@@ -1,51 +1,57 @@
+// The kit supports Flutter 3.22 – current stable; `package:material_ui` only
+// exists at the top of that range, so the classic entry point is the
+// compatible one. See CHANGELOG "Compatibility".
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
 
-/// Curated look-and-feel presets shipped with `smart_design_kit`.
+/// The four curated identities shipped with `smart_design_kit`.
 ///
-/// A preset is a *whole identity*, not a single seed colour: each one defines
-/// every hue the Material 3 `ColorScheme` needs, in both brightnesses. That is
-/// what makes an app look designed rather than auto-generated — seeding from
-/// one colour still produces the same neutral greys for everyone.
+/// Each preset is a complete look — colours **and** shape/type character — not
+/// a seed colour. That is what stops an app looking like default Material:
+/// Material's own tonal maths would give every project the same neutral greys.
+///
+/// | preset | light | dark | reference character |
+/// |---|---|---|---|
+/// | `azure` (default light) | Finpay — white/`#F6F7FB`, electric blue `#3B5BFE`, w800 tight headlines | same idea on navy-tinted surfaces | fintech, clean |
+/// | `leaf` | Cashpol — cream `#F6F2E9`, forest `#17512F`, crimson `#C0392B` | Leafora — `#16251C` with glass cards | eco, natural |
+/// | `noir` (default dark) | white bg, navy ink `#0A1220`, cyan/blue accents | Unify — `#05070C`, cyan `#22D3EE` → blue `#3B82F6` CTA | dashboards, AI |
+/// | `pop` | lavender `#EDE7FE`, violet `#7C4DFF`, orange CTA `#F97316` | `#17142B` cards `#252044` | quiz, games, edtech |
 enum SmartPreset {
-  /// Warm cream surface, ink text, deep terracotta and forest green accents.
+  /// Clean fintech: white surfaces, electric blue, tight w800 headlines.
   ///
-  /// Premium editorial. The default light theme: paper-like and calm, with
-  /// enough warmth that long reading screens (khata, invoices, statements)
-  /// don't feel clinical.
-  ivory,
+  /// The default light theme.
+  azure,
 
-  /// Deep green with gold — cultural and festive.
+  /// Natural eco: cream paper and forest green, crimson for emphasis.
   ///
-  /// Built for Bengali-first consumer apps: the green reads as the familiar
-  /// "success / brand" tone, gold carries celebration without neon.
-  bengal,
+  /// Dark variant is the glassmorphic "Leafora" treatment.
+  leaf,
 
-  /// Blue-black surfaces, electric cyan and violet accents.
+  /// Dark dashboards: near-black, cyan-to-blue gradients, navy-tinted light
+  /// variant.
   ///
-  /// Modern and slightly technical. The default dark theme: OLED-friendly
-  /// background, high-chroma accents for chat, AI and dashboard screens.
-  midnight,
+  /// The default dark theme.
+  noir,
 
-  /// High-energy magenta and orange.
-  ///
-  /// Youth and play: quiz, games, edtech. Loud on purpose, still contrast-safe.
-  vibrant,
+  /// Playful edtech: lavender, violet, orange CTA, multicolour chips.
+  pop,
 }
 
 /// Human-readable preset name, for pickers, debug banners and docs.
 extension SmartPresetLabel on SmartPreset {
-  /// Short display label ("Ivory", "Bengal", …).
+  /// Short display label ("Azure", "Leaf", …).
   String get label => switch (this) {
-        SmartPreset.ivory => 'Ivory',
-        SmartPreset.bengal => 'Bengal',
-        SmartPreset.midnight => 'Midnight',
-        SmartPreset.vibrant => 'Vibrant',
+        SmartPreset.azure => 'Azure',
+        SmartPreset.leaf => 'Leaf',
+        SmartPreset.noir => 'Noir',
+        SmartPreset.pop => 'Pop',
       };
 
-  /// The preset that matches this one's brightness (light for `ivory`,
-  /// `bengal`, `vibrant`; dark for `midnight`).
+  /// The brightness this preset was *designed* for first.
+  ///
+  /// `noir` is a dark-first identity; the other three are light-first. Both
+  /// brightnesses ship for every preset either way.
   Brightness get preferredBrightness =>
-      this == SmartPreset.midnight ? Brightness.dark : Brightness.light;
+      this == SmartPreset.noir ? Brightness.dark : Brightness.light;
 }

@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+// See CHANGELOG "Compatibility".
 
 import 'package:flutter/material.dart';
 
@@ -12,23 +13,26 @@ import 'type.dart';
 ///
 /// ```dart
 /// MaterialApp(
-///   theme: SmartTheme.light(preset: SmartPreset.ivory),
-///   darkTheme: SmartTheme.dark(preset: SmartPreset.midnight),
+///   theme: SmartTheme.light(),                    // azure
+///   darkTheme: SmartTheme.dark(),                 // noir
 ///   themeMode: ThemeMode.system,
 /// );
 /// ```
 ///
 /// Everything the widgets read comes from here — [ColorScheme], [TextTheme],
-/// shapes and component themes — so a screen styled with `Theme.of(context)` is
-/// already on-preset without knowing this package exists.
+/// per-preset shape character and the component themes — so a screen styled
+/// with `Theme.of(context)` is already on-preset without knowing this package
+/// exists.
 abstract final class SmartTheme {
-  /// A light theme for [preset] (default: [SmartPreset.ivory]).
+  /// A light theme for [preset] (default: [SmartPreset.azure]).
   ///
   /// [fontFamily] overrides the family for the whole [TextTheme] while keeping
   /// the Bengali-safe metrics — pass the app's own bundled Bengali/Latin font.
-  /// Pass [textScale] to honour an in-app text-size preference.
+  /// When it is null, `leaf` falls back to its serif display chain.
+  ///
+  /// [textScale] honours an in-app text-size preference (clamped 0.8–1.6).
   static ThemeData light({
-    SmartPreset preset = SmartPreset.ivory,
+    SmartPreset preset = SmartPreset.azure,
     String? fontFamily,
     double textScale = 1.0,
   }) {
@@ -39,13 +43,12 @@ abstract final class SmartTheme {
     );
   }
 
-  /// A dark theme for [preset] (default: [SmartPreset.midnight]).
+  /// A dark theme for [preset] (default: [SmartPreset.noir]).
   ///
   /// [fontFamily] overrides the family for the whole [TextTheme] while keeping
-  /// the Bengali-safe metrics — pass the app's own bundled Bengali/Latin font.
-  /// Pass [textScale] to honour an in-app text-size preference.
+  /// the Bengali-safe metrics. [textScale] is clamped 0.8–1.6.
   static ThemeData dark({
-    SmartPreset preset = SmartPreset.midnight,
+    SmartPreset preset = SmartPreset.noir,
     String? fontFamily,
     double textScale = 1.0,
   }) {
@@ -56,14 +59,18 @@ abstract final class SmartTheme {
     );
   }
 
-  /// The palette for [preset] at [brightness] — for the rare widget that needs
-  /// raw token colours (gradients, painters) outside a `Theme` lookup.
+  /// The palette for [preset] at [brightness] — for widgets and painters that
+  /// need raw tokens (gradients, glass fills) outside a `Theme` lookup.
   static SmartPalette palette(
     SmartPreset preset, {
     required Brightness brightness,
   }) {
     return SmartPalette.of(preset, brightness);
   }
+
+  /// The shape character for [preset].
+  static SmartShapeForPreset shape(SmartPreset preset) =>
+      SmartShapeForPreset.of(preset);
 
   // ------------------------------------------------------------------ build
   static ThemeData _build(
@@ -72,15 +79,23 @@ abstract final class SmartTheme {
     double textScale = 1.0,
   }) {
     final ColorScheme scheme = palette.toColorScheme();
+    final SmartShapeForPreset radii = SmartShapeForPreset.of(palette.preset);
+    final FontWeight displayWeight = switch (palette.preset) {
+      SmartPreset.azure => FontWeight.w800,
+      SmartPreset.noir => FontWeight.w700,
+      SmartPreset.pop => FontWeight.w800,
+      SmartPreset.leaf => FontWeight.w700,
+    };
     final TextTheme text = SmartType.scale(
       scale: textScale,
       fontFamily: fontFamily,
+      displayFontFallback: palette.displayFontFallback,
+      displayWeight: displayWeight,
     );
-    final bool isLight = palette.brightness == Brightness.light;
 
-    // Text roles read on surface; the onXContainer pairs are used by the
-    // widgets that paint their own containers, so let the theme supply the
-    // surface-side colours here.
+    // Text roles read on surface; the onXContainer pairs are used by widgets
+    // that paint their own containers, so the theme supplies surface-side
+    // colours here.
     final TextTheme themedText = text.copyWith(
       displayLarge: text.displayLarge?.copyWith(color: palette.onSurface),
       displayMedium: text.displayMedium?.copyWith(color: palette.onSurface),
@@ -99,17 +114,32 @@ abstract final class SmartTheme {
       labelSmall: text.labelSmall?.copyWith(color: palette.onSurfaceVariant),
     );
 
+    final bool isLight = palette.brightness == Brightness.light;
+    // `noir` light spec uses the *same accents* as dark: cyan→blue CTA with
+    // navy ink on top. Other presets use primary as the button fill.
+    final bool gradientCta = palette.preset == SmartPreset.noir;
+    final ButtonStyle filledStyle = FilledButton.styleFrom(
+      backgroundColor: gradientCta ? palette.cta : scheme.primary,
+      foregroundColor: gradientCta ? palette.onCta : scheme.onPrimary,
+      disabledBackgroundColor: palette.surfaceContainerHighest,
+      disabledForegroundColor: palette.onSurfaceVariant,
+      textStyle: themedText.labelLarge,
+      minimumSize: const Size(64, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      shape: RoundedRectangleBorder(borderRadius: radii.buttonRadius),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: palette.brightness,
       colorScheme: scheme,
       textTheme: themedText,
       fontFamily: fontFamily,
-      extensions: <ThemeExtension<dynamic>>[SmartTokens(palette)],
       scaffoldBackgroundColor: palette.surface,
       canvasColor: palette.surface,
       splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
+      extensions: <ThemeExtension<dynamic>>[SmartTokens(palette)],
       appBarTheme: AppBarTheme(
         backgroundColor: palette.surface,
         foregroundColor: palette.onSurface,
@@ -124,52 +154,36 @@ abstract final class SmartTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: SmartShape.lgRadius),
+        shape: RoundedRectangleBorder(borderRadius: radii.cardRadius),
       ),
       dividerTheme: DividerThemeData(
-        color: palette.outlineVariant,
+        color: palette.outline,
         thickness: 1,
         space: 1,
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          disabledBackgroundColor: palette.surfaceContainerHighest,
-          disabledForegroundColor: palette.onSurfaceVariant,
-          textStyle: themedText.labelLarge,
-          minimumSize: const Size(64, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          shape: const RoundedRectangleBorder(
-            borderRadius: SmartShape.mdRadius,
-          ),
-        ),
-      ),
+      filledButtonTheme: FilledButtonThemeData(style: filledStyle),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: filledStyle),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: scheme.primary,
+          foregroundColor: palette.primaryText,
           side: BorderSide(color: palette.outline),
           textStyle: themedText.labelLarge,
           minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          shape: const RoundedRectangleBorder(
-            borderRadius: SmartShape.mdRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: radii.buttonRadius),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: scheme.primary,
+          foregroundColor: palette.primaryText,
           textStyle: themedText.labelLarge,
           minimumSize: const Size(48, 44),
-          shape: const RoundedRectangleBorder(
-            borderRadius: SmartShape.mdRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: radii.buttonRadius),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: palette.surfaceContainerHigh,
+        fillColor: palette.surfaceContainer,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: themedText.bodyMedium?.copyWith(
@@ -179,19 +193,19 @@ abstract final class SmartTheme {
           color: palette.onSurfaceVariant,
         ),
         border: OutlineInputBorder(
-          borderRadius: SmartShape.mdRadius,
-          borderSide: BorderSide(color: palette.outlineVariant),
+          borderRadius: radii.fieldRadius,
+          borderSide: BorderSide(color: palette.outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: SmartShape.mdRadius,
-          borderSide: BorderSide(color: palette.outlineVariant),
+          borderRadius: radii.fieldRadius,
+          borderSide: BorderSide(color: palette.outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: SmartShape.mdRadius,
+          borderRadius: radii.fieldRadius,
           borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: SmartShape.mdRadius,
+          borderRadius: radii.fieldRadius,
           borderSide: BorderSide(color: scheme.error),
         ),
       ),
@@ -204,10 +218,8 @@ abstract final class SmartTheme {
         secondaryLabelStyle: themedText.labelMedium?.copyWith(
           color: palette.onPrimaryContainer,
         ),
-        side: BorderSide(color: palette.outlineVariant),
-        shape: const RoundedRectangleBorder(
-          borderRadius: SmartShape.pillRadius,
-        ),
+        side: BorderSide(color: palette.outline),
+        shape: const RoundedRectangleBorder(borderRadius: SmartShape.pillRadius),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: palette.surfaceContainer,
@@ -222,34 +234,38 @@ abstract final class SmartTheme {
         backgroundColor: palette.surfaceContainer,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius:
-              BorderRadius.vertical(top: Radius.circular(SmartShape.xl)),
+              BorderRadius.vertical(top: Radius.circular(radii.sheet)),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surfaceContainerHighest,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
-          borderRadius: SmartShape.xlRadius,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: radii.sheetRadius),
         titleTextStyle: themedText.headlineSmall,
         contentTextStyle: themedText.bodyMedium,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isLight ? palette.onSurface : palette.surfaceContainerHighest,
+        backgroundColor:
+            isLight ? palette.onSurface : palette.surfaceContainerHighest,
         contentTextStyle: themedText.bodyMedium?.copyWith(
           color: isLight ? palette.surface : palette.onSurface,
         ),
         behavior: SnackBarBehavior.floating,
-        shape: const RoundedRectangleBorder(
-          borderRadius: SmartShape.mdRadius,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: radii.cardRadius),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: scheme.primary,
         linearTrackColor: palette.surfaceContainerHighest,
         circularTrackColor: palette.surfaceContainerHighest,
+      ),
+      listTileTheme: ListTileThemeData(
+        // Spec: list rows are a tinted circular icon + title/subtitle + chevron.
+        iconColor: palette.primaryText,
+        textColor: palette.onSurface,
+        shape: RoundedRectangleBorder(borderRadius: radii.cardRadius),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
     );
   }

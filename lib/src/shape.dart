@@ -1,25 +1,32 @@
 // ignore_for_file: deprecated_member_use
+// See CHANGELOG "Compatibility".
 
 import 'package:flutter/material.dart';
 
+import 'preset.dart';
+
 /// Corner-radius tokens and ready-made [ShapeBorder]s.
 ///
-/// Apps kept inventing `BorderRadius.circular(12)` in one screen and `16` in
-/// the next; the result reads as sloppy even when each screen is fine on its
-/// own. These four radii are the whole scale — reach for them instead of a
-/// literal, and the corners stay consistent across an app.
+/// The four presets are not identical here — shape carries identity as much as
+/// colour does (Finpay's 16 / 12 / pill, Leafora's 24 glass, Unify's 14–18,
+/// Pop's 20). [SmartShape] is the package's neutral scale; [SmartShapeForPreset]
+/// is what each preset actually reserves, and the theme wires those values into
+/// the component themes.
 abstract final class SmartShape {
-  /// Extra-small radius: 8 logical pixels. Chips, badges, small avatars.
+  /// Extra-small radius: 8. Chips, badges, small avatars.
   static const double sm = 8;
 
-  /// Medium radius: 12. Default for inputs and buttons.
+  /// Medium radius: 12. Default field radius (spec `azure` field 12).
   static const double md = 12;
 
-  /// Large radius: 20. Cards, tiles, sheets.
-  static const double lg = 20;
+  /// Large radius: 16. Default card radius (spec `azure` card 16).
+  static const double lg = 16;
 
-  /// Extra-large radius: 28. Hero bands, dialogs, full-screen panels.
-  static const double xl = 28;
+  /// Extra-large radius: 24. Hero bands, sheets, `leaf` glass cards.
+  static const double xl = 24;
+
+  /// Pill radius — `azure` buttons are pill / full-width (spec `28`).
+  static const double pill = 28;
 
   /// `sm` as a [BorderRadius].
   static const BorderRadius smRadius = BorderRadius.all(Radius.circular(sm));
@@ -33,24 +40,101 @@ abstract final class SmartShape {
   /// `xl` as a [BorderRadius].
   static const BorderRadius xlRadius = BorderRadius.all(Radius.circular(xl));
 
-  /// Pill radius for fully rounded chips and badges.
+  /// Fully rounded (pill) border radius.
   static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(999));
 
-  /// Card / tile outline — large radius, no side.
+  /// Card outline — large radius, no side.
   static const ShapeBorder card = RoundedRectangleBorder(borderRadius: lgRadius);
 
-  /// Button outline — medium radius, no side (filled and outlined alike).
+  /// Button outline — pill, no side (spec: the `azure` CTA is a full-width
+  /// pill). Presets that use a rectangular button get their own border from
+  /// [SmartShapeForPreset].
   static const ShapeBorder button =
-      RoundedRectangleBorder(borderRadius: mdRadius);
+      RoundedRectangleBorder(borderRadius: pillRadius);
 
-  /// Input outline — medium radius, no side.
-  ///
-  /// Uniform by design: `InputDecorationTheme` applies the same shape to
-  /// outlined, filled and underline fields so a form never mixes treatments.
+  /// Input outline — medium radius (spec `azure` field 12).
   static const ShapeBorder input =
       RoundedRectangleBorder(borderRadius: mdRadius);
 
   /// Dialog / sheet outline — extra-large radius.
   static const ShapeBorder dialog =
       RoundedRectangleBorder(borderRadius: xlRadius);
+}
+
+/// Per-preset radius character, so a preset's shape identity is data rather
+/// than a hardcoded literal inside a widget.
+@immutable
+class SmartShapeForPreset {
+  /// Creates a radius set.
+  const SmartShapeForPreset({
+    required this.card,
+    required this.field,
+    required this.button,
+    required this.sheet,
+    required this.isPillButton,
+  });
+
+  /// Card / tile radius.
+  final double card;
+
+  /// Text-field radius.
+  final double field;
+
+  /// Button radius, ignored when [isPillButton] is true.
+  final double button;
+
+  /// Sheet / dialog radius.
+  final double sheet;
+
+  /// When true the button is a full pill regardless of [button].
+  final bool isPillButton;
+
+  /// Card radius as a [BorderRadius].
+  BorderRadius get cardRadius => BorderRadius.circular(card);
+
+  /// Field radius as a [BorderRadius].
+  BorderRadius get fieldRadius => BorderRadius.circular(field);
+
+  /// Button radius as a [BorderRadius] (pill when [isPillButton]).
+  BorderRadius get buttonRadius =>
+      isPillButton ? const BorderRadius.all(Radius.circular(999))
+          : BorderRadius.circular(button);
+
+  /// Sheet radius as a [BorderRadius].
+  BorderRadius get sheetRadius => BorderRadius.circular(sheet);
+
+  /// The card [ShapeBorder].
+  ShapeBorder get cardBorder =>
+      RoundedRectangleBorder(borderRadius: cardRadius);
+
+  /// The button [ShapeBorder].
+  ShapeBorder get buttonBorder =>
+      RoundedRectangleBorder(borderRadius: buttonRadius);
+
+  /// The input [ShapeBorder].
+  ShapeBorder get fieldBorder =>
+      RoundedRectangleBorder(borderRadius: fieldRadius);
+
+  /// The sheet [ShapeBorder].
+  ShapeBorder get sheetBorder =>
+      RoundedRectangleBorder(borderRadius: sheetRadius);
+
+  /// The radius character for [preset]:
+  ///
+  /// * `azure` — card 16, field 12, pill button (Finpay).
+  /// * `leaf` — card 24 glass, field 16, button 24 (Leafora).
+  /// * `noir` — card 16, field 14, button 14 (Unify's 14–18 range).
+  /// * `pop` — card 20, field 20, button 20 (rounded, friendly).
+  static SmartShapeForPreset of(SmartPreset preset) {
+    return switch (preset) {
+      SmartPreset.azure => const SmartShapeForPreset(
+          card: 16, field: 12, button: 28, sheet: 24, isPillButton: true),
+      SmartPreset.leaf => const SmartShapeForPreset(
+          card: 24, field: 16, button: 24, sheet: 24, isPillButton: false),
+      SmartPreset.noir => const SmartShapeForPreset(
+          card: 16, field: 14, button: 14, sheet: 18, isPillButton: false),
+      SmartPreset.pop => const SmartShapeForPreset(
+          card: 20, field: 20, button: 20, sheet: 24, isPillButton: false),
+    };
+  }
 }

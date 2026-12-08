@@ -6,7 +6,7 @@
 /// import 'package:smart_design_kit/smart_design_kit.dart';
 ///
 /// MaterialApp(
-///   theme: SmartTheme.light(preset: SmartPreset.bengal),
+///   theme: SmartTheme.light(preset: SmartPreset.leaf),
 ///   darkTheme: SmartTheme.dark(),
 /// );
 /// ```

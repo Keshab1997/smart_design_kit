@@ -193,6 +193,28 @@ python3 tool/preflight.py
 - `test/` — preset build + contrast + widget tests (the gate)
 - `tool/preflight.py` — the standard pre-push check (runs on every push)
 
+## Adding a preset (standing workflow)
+
+Like a design somewhere (Pinterest, Dribbble, anywhere)? Hand it over in any
+of these forms:
+
+1. **Paste the image directly** into the Captain chat, or
+2. **Drop the pin/URL** — the Captain downloads and studies it, or
+3. **Save the file** into the workspace (`images/…`) and say the path.
+
+What happens next, automatically:
+
+- Captain extracts an exact spec from it (hex palette, radii, type weight and
+  spacing, component patterns) exactly like the azure/leaf/noir/pop presets;
+- the spec goes into a worker brief → the preset is built with tests and lands;
+- once re-exported from `smart_core`, **every app can use it in one line** —
+  a new preset is just `SmartPreset.<name>`, no app rewiring.
+
+Prefer to see it first? Presets are demoed side-by-side in
+`smart_kits_lab/lab_app` before anything adopts them. Want a one-off look for
+a single app instead of a shared preset? Build it from the same tokens —
+`SmartPalette` / `SmartShape` / `SmartType` are public API for that.
+
 ## Roadmap
 
 Once landed: pin in `smart_kits_lab/tool/kit_pins.json`, re-export from

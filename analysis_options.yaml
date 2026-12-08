@@ -1,0 +1,28 @@
+# smart_design_kit analysis policy.
+#
+# CI runs `flutter analyze --fatal-infos`, so this file stays strict: the
+# shared lint set plus a few rules that catch the mistakes a design system is
+# most likely to ship (dead tokens, untyped constants, sloppy doc comments).
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    todo: ignore
+  exclude:
+    - build/**
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_redundant_argument_values
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - public_member_api_docs
+    - sort_constructors_first
+    - unawaited_futures
+    - use_super_parameters

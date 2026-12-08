@@ -1,0 +1,24 @@
+name: smart_design_kit
+description: >-
+  Token-driven Material 3 design system for Keshab1997 Flutter apps — four
+  curated light/dark presets, a Bangla-friendly type scale, shape tokens and
+  signature widgets. Zero third-party dependencies.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/Keshab1997/smart_design_kit
+homepage: https://github.com/Keshab1997/smart_design_kit
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
